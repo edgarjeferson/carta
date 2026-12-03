@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Una carta para ti ♥</title>
+<meta name="theme-color" content="#5b1428">
+
+<!-- Vista previa al compartir por WhatsApp.
+     Cambia TU_USUARIO y NOMBRE_REPO por los tuyos (WhatsApp necesita la URL completa). -->
+<meta property="og:title" content="Una carta para ti ♥">
+<meta property="og:description" content="Ábrela con cariño. Te amo.">
+<meta property="og:image" content="https://TU_USUARIO.github.io/NOMBRE_REPO/img/collage.jpg">
+<meta property="og:type" content="website">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
+
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("js");</script>
+<style>
+  :root {
+    --vino: #5b1428;
+    --vino-oscuro: #3a0b19;
+    --rosa: #d9546e;
+    --petalo: #f4a9b8;
+    --rubor: #fbe4e8;
+    --marfil: #fffaf6;
+    --tinta: #3a1620;
+    --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --mano: "Caveat", "Segoe Script", "Bradley Hand", cursive;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--serif);
+    color: var(--tinta);
+    background:
+      radial-gradient(120% 60% at 50% 0%, #fdeff1 0%, transparent 60%),
+      linear-gradient(180deg, var(--rubor) 0%, #f3c4cf 100%);
+    background-attachment: fixed;
+    padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+  }
+  body.bloqueado { overflow: hidden; height: 100vh; }
+
+  /* ---------- Pétalos ---------- */
+  #petalos {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 1;
+  }
+
+  /* ---------- Pantalla del sobre ---------- */
+  .intro {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2.2rem;
+    background:
+      radial-gradient(70% 55% at 50% 45%, #7a1d38 0%, var(--vino) 55%, var(--vino-oscuro) 100%);
+    transition: opacity 1.1s ease, visibility 0s linear 1.1s;
+  }
+  .intro.fuera { opacity: 0; visibility: hidden; pointer-events: none; }
+  .intro-para {
+    margin: 0;
+    font-family: var(--mano);
+    font-size: clamp(2rem, 8vw, 2.8rem);
+    color: var(--rubor);
+    text-align: center;
+    line-height: 1.1;
+  }
+  .intro-pista {
+    margin: 0;
+    font-style: italic;
+    font-size: 1.2rem;
+    color: var(--petalo);
+    animation: late 2.4s ease-in-out infinite;
+  }
+  .intro.abierto .intro-pista { opacity: 0; animation: none; transition: opacity .3s; }
+  @keyframes late { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+
+  .sobre {
+    --w: min(78vw, 340px);
+    position: relative;
+    width: var(--w); height: calc(var(--w) * .68);
+    padding: 0; border: 0; background: none; cursor: pointer;
+    perspective: 900px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sobre:focus-visible { outline: 3px solid var(--petalo); outline-offset: 10px; border-radius: 6px; }
+  .sobre > span { position: absolute; display: block; }
+  .s-fondo {
+    inset: 0; background: #e9a3b2; border-radius: 4px;
+    box-shadow: 0 24px 50px rgba(0,0,0,.45);
+  }
+  .s-carta {
+    left: 7%; right: 7%; top: 6%; bottom: 6%;
+    background: var(--marfil); border-radius: 3px;
+    transition: transform 1s cubic-bezier(.3,.7,.2,1) .55s;
+  }
+  .s-carta::after {
+    content: "♥"; position: absolute; left: 50%; top: 22%;
+    transform: translateX(-50%); color: var(--rosa); font-size: 1.6rem;
+  }
+  .s-frente {
+    inset: 0; border-radius: 4px; background: #f3b9c6;
+    clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+  }
+  .s-solapa {
+    left: 0; right: 0; top: 0; height: 58%;
+    background: #ee9fb0;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform .8s cubic-bezier(.5,0,.3,1), z-index 0s linear .4s;
+    z-index: 3;
+  }
+  .sello {
+    left: 50%; top: 58%;
+    width: 3.1rem; height: 3.1rem; margin: -1.55rem 0 0 -1.55rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #e0405f, #9d1330 70%);
+    color: #ffd9e0; display: flex !important; align-items: center; justify-content: center;
+    font-size: 1.5rem; z-index: 4;
+    box-shadow: 0 3px 8px rgba(0,0,0,.35);
+    transition: opacity .3s ease;
+  }
+  .intro.abierto .s-solapa { transform: rotateX(180deg); z-index: 1; }
+  .intro.abierto .sello { opacity: 0; }
+  .intro.abierto .s-carta { transform: translateY(-46%); }
+
+  /* ---------- La carta ---------- */
+  main {
+    position: relative; z-index: 2;
+    max-width: 560px; margin: 0 auto;
+    padding: 1.2rem 1rem 3rem;
+  }
+  .hoja {
+    background: var(--marfil);
+    border-radius: 6px;
+    padding: 2.4rem 1.6rem 2.6rem;
+    box-shadow: 0 1px 0 rgba(91,20,40,.06), 0 18px 40px rgba(91,20,40,.18);
+    background-image: repeating-linear-gradient(
+      transparent 0, transparent 2.07rem, rgba(217,84,110,.10) 2.07rem, rgba(217,84,110,.10) calc(2.07rem + 1px));
+    background-position: 0 .9rem;
+  }
+  h1 {
+    margin: 0 0 1.6rem;
+    font-family: var(--mano); font-weight: 600;
+    font-size: clamp(2.8rem, 13vw, 4rem);
+    line-height: 1; color: var(--vino);
+    transform: rotate(-1.5deg);
+  }
+  p {
+    margin: 0 0 1.35rem;
+    font-size: 1.32rem; line-height: 2.07rem; font-weight: 500;
+    max-width: 34em;
+  }
+  .nota {
+    font-family: var(--mano); font-size: 1.55rem; line-height: 1.25;
+    color: var(--rosa); text-align: center; margin: .9rem auto 1.7rem;
+  }
+
+  /* Fotos pegadas como en un álbum */
+  .foto {
+    margin: 2rem auto 2.2rem; padding: .7rem .7rem 0;
+    width: min(100%, 360px);
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(58,22,32,.22);
+    position: relative;
+  }
+  .foto { transform: rotate(var(--rot, 0deg)); }
+  .foto:nth-of-type(odd)  { --rot: -2deg; }
+  .foto:nth-of-type(even) { --rot: 1.8deg; }
+  .foto img { display: block; width: 100%; height: auto; }
+  .foto figcaption {
+    font-family: var(--mano); font-size: 1.45rem; line-height: 1.2;
+    color: var(--vino); text-align: center; padding: .7rem .4rem .9rem;
+  }
+  .foto::before {
+    content: ""; position: absolute; top: -.7rem; left: 50%;
+    width: 4.4rem; height: 1.4rem; margin-left: -2.2rem;
+    background: rgba(244,169,184,.65); transform: rotate(-3deg);
+  }
+
+  /* Razones que se abren */
+  .razones { margin: 2rem 0 1.6rem; }
+  .razones h2 {
+    font-family: var(--mano); font-weight: 600; font-size: 2rem;
+    color: var(--vino); margin: 0 0 .6rem;
+  }
+  details { border-bottom: 1px dashed rgba(91,20,40,.25); }
+  summary {
+    list-style: none; cursor: pointer;
+    display: flex; align-items: center; gap: .8rem;
+    padding: .7rem 0; font-size: 1.28rem; font-style: italic;
+    -webkit-tap-highlight-color: transparent;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:focus-visible { outline: 3px solid var(--rosa); outline-offset: 2px; border-radius: 4px; }
+  summary .corazon {
+    flex: none; width: 1.7rem; text-align: center;
+    color: var(--petalo); font-size: 1.5rem; font-style: normal;
+    transition: color .3s ease, transform .3s cubic-bezier(.3,1.6,.5,1);
+  }
+  details[open] summary .corazon { color: var(--rosa); transform: scale(1.3); }
+  details p {
+    margin: 0 0 .9rem 2.5rem; font-size: 1.28rem; line-height: 1.5; color: var(--vino);
+  }
+
+  /* Cierre */
+  .collage {
+    margin: 2.4rem -.4rem 1.6rem; overflow: hidden; border-radius: 4px;
+    box-shadow: 0 10px 28px rgba(91,20,40,.28);
+  }
+  .collage img {
+    display: block; width: 100%; height: auto;
+    transform: translateY(calc(var(--py, 0) * 1px)) scale(1.08);
+    will-change: transform;
+  }
+  .firma {
+    font-family: var(--mano); font-weight: 600; font-size: 2.5rem; line-height: 1.1;
+    color: var(--vino); text-align: right; margin: 1.6rem .4rem 0;
+    transform: rotate(-2deg);
+  }
+  .firma small { display: block; font-size: 1.4rem; color: var(--rosa); font-weight: 500; }
+
+  .beso-zona { text-align: center; margin: 2.2rem 0 .4rem; position: relative; }
+  .beso {
+    font-family: var(--serif); font-size: 1.3rem; font-weight: 600;
+    background: var(--vino); color: var(--rubor);
+    border: 0; border-radius: 999px;
+    padding: .95rem 1.9rem; min-height: 3rem; cursor: pointer;
+    box-shadow: 0 8px 18px rgba(91,20,40,.35);
+    transition: transform .15s ease, background .2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .beso:hover { background: #7a1d38; }
+  .beso:active { transform: scale(.96); }
+  .beso:focus-visible { outline: 3px solid var(--rosa); outline-offset: 4px; }
+  .beso-respuesta {
+    min-height: 2.2rem; margin: .9rem 0 0;
+    font-family: var(--mano); font-size: 1.7rem; color: var(--rosa);
+  }
+  .vuelo {
+    position: absolute; left: 50%; top: 1.5rem; pointer-events: none;
+    color: var(--rosa); font-size: 1.4rem; z-index: 5;
+    animation: vuelo 1.5s ease-out forwards;
+  }
+  @keyframes vuelo {
+    from { transform: translate(-50%, 0) scale(.6); opacity: 1; }
+    to   { transform: translate(calc(-50% + var(--dx)), var(--dy)) scale(1.3) rotate(var(--rot)); opacity: 0; }
+  }
+
+
+  /* ---------- Animaciones ---------- */
+  #progreso {
+    position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 40;
+    background: linear-gradient(90deg, var(--petalo), var(--rosa), var(--vino));
+    transform-origin: left; transform: scaleX(0);
+  }
+  @keyframes latido {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.22); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.14); }
+    70% { transform: scale(1); }
+  }
+  @keyframes flota-sobre { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-10px) rotate(1deg); } }
+  .sobre:not(.quieto) { animation: flota-sobre 3.2s ease-in-out infinite; }
+  .intro.abierto .sobre { animation: none; }
+  .sello { animation: latido 1.8s ease-in-out infinite; }
+
+  /* Revelado al hacer scroll */
+  .js .rev {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1);
+  }
+  .js .rev.vis { opacity: 1; transform: none; }
+  .js .foto.rev {
+    opacity: 0; transform: translateY(50px) rotate(calc(var(--rot) * 4)) scale(.88);
+  }
+  .js .foto.rev.vis {
+    opacity: 1; transform: rotate(var(--rot)) scale(1);
+    transition: opacity .8s ease, transform 1.1s cubic-bezier(.3,1.35,.5,1);
+  }
+  .js .foto.rev.vis:hover { transform: rotate(0deg) scale(1.03); }
+  .js .foto.rev.vis::before { animation: cinta .6s .5s both ease-out; }
+  @keyframes cinta { from { transform: rotate(-3deg) scaleX(0); } to { transform: rotate(-3deg) scaleX(1); } }
+  .js .collage.rev { transform: scale(.94); }
+  .js .collage.rev.vis { transform: none; transition-duration: 1.2s; }
+  .js details.rev { transform: translateX(-24px); }
+  .js details.rev.vis { transform: none; }
+  .js .beso-zona.rev { transform: scale(.9); }
+  .js .beso-zona.rev.vis { transform: none; }
+
+  /* Título que se escribe letra por letra */
+  .pal { display: inline-block; white-space: nowrap; }
+  .l { display: inline-block; }
+  .js .l { opacity: 0; transform: translateY(.5em) rotate(-8deg); }
+  .js h1.escrito .l { animation: letra .7s cubic-bezier(.3,1.5,.5,1) forwards; animation-delay: calc(var(--i) * 75ms + .2s); }
+  @keyframes letra { to { opacity: 1; transform: none; } }
+
+  /* Firma que se dibuja */
+  .js .firma { clip-path: inset(-10% 100% -10% 0); transition: clip-path 2s cubic-bezier(.4,0,.2,1) .2s; }
+  .js .firma.vis { clip-path: inset(-10% -5% -10% 0); }
+
+  /* Corazones de las razones y botón */
+  summary .corazon { animation: latido 2.4s ease-in-out infinite; }
+  details[open] summary .corazon { animation: none; }
+  details[open] p { animation: aparece .6s ease both; }
+  @keyframes aparece { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  .beso { animation: pulso 2.2s ease-out infinite; }
+  @keyframes pulso {
+    0% { box-shadow: 0 8px 18px rgba(91,20,40,.35), 0 0 0 0 rgba(217,84,110,.55); }
+    70% { box-shadow: 0 8px 18px rgba(91,20,40,.35), 0 0 0 18px rgba(217,84,110,0); }
+    100% { box-shadow: 0 8px 18px rgba(91,20,40,.35), 0 0 0 0 rgba(217,84,110,0); }
+  }
+
+  /* Corazones que suben de fondo */
+  .sube {
+    position: fixed; bottom: -2rem; z-index: 1; pointer-events: none;
+    color: var(--petalo); opacity: 0;
+    animation: sube var(--t) linear forwards;
+  }
+  @keyframes sube {
+    0% { transform: translate(0, 0) scale(.6); opacity: 0; }
+    10% { opacity: .8; }
+    50% { transform: translate(var(--dx), -55vh) scale(1); }
+    100% { transform: translate(calc(var(--dx) * -1), -112vh) scale(1.2); opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .intro, .s-carta, .s-solapa { transition-duration: .01s !important; transition-delay: 0s !important; }
+    .intro-pista { animation: none; }
+    .vuelo { animation-duration: .01s; }
+    .sello, summary .corazon, .beso, .sobre { animation: none !important; }
+  }
+</style>
+</head>
+
+<body class="bloqueado">
+
+<div id="progreso" aria-hidden="true"></div>
+<canvas id="petalos" aria-hidden="true"></canvas>
+
+<!-- Pantalla del sobre -->
+<div class="intro" id="intro">
+  <p class="intro-para">Para mi amorcito</p>
+  <button class="sobre" id="sobre" type="button" aria-label="Abrir la carta">
+    <span class="s-fondo"></span>
+    <span class="s-carta"></span>
+    <span class="s-frente"></span>
+    <span class="s-solapa"></span>
+    <span class="sello">♥</span>
+  </button>
+  <p class="intro-pista">Toca el sobre</p>
+</div>
+
+<!-- La carta -->
+<main>
+  <article class="hoja">
+
+    <h1 id="titulo">Para mi amorcito</h1>
+
+    <p class="rev">
+      Hoy quise escribirte algo distinto, algo que puedas abrir cuando quieras
+      y volver a leer cuando me extrañes. A veces decir «te amo» en voz alta
+      se queda corto, y yo tengo muchas más cosas guardadas para ti.
+    </p>
+
+    <figure class="foto rev">
+      <img src="img/pato.jpg" alt="Un patito con un ramo de rosas rojas cruzando la calle" loading="lazy">
+      <figcaption>Este patito cruzó la calle solo para darte estas rosas.</figcaption>
+    </figure>
+
+    <p class="rev">
+      Gracias por ser mi calma en los días pesados, por reírte conmigo de
+      cualquier tontería y por quedarte cuando ando cansado, estresado o con la
+      cabeza en mil cosas. Contigo, hasta lo de todos los días se vuelve bonito.
+    </p>
+
+    <figure class="foto rev">
+      <img src="img/monos.jpg" alt="Dos monitos con corazones y nuestra foto en el polaroid" loading="lazy">
+      <figcaption>Nosotros, versión monitos: yo haciendo caras raras y tú aguantándome con ternura.</figcaption>
+    </figure>
+
+    <p class="rev">
+      Eres la persona con quien quiero compartir los días buenos y también los
+      que no lo son tanto. No necesito planes perfectos: me basta con estar a tu
+      lado, caminar sin prisa y escucharte reír.
+    </p>
+
+    <figure class="foto rev">
+      <img src="img/ojitos.jpg" alt="Dos monitos mirándose de cerca con un corazón entre ellos" loading="lazy">
+      <figcaption>Me quedaría mirándote así de cerquita todo el día.</figcaption>
+    </figure>
+
+    <section class="razones">
+      <h2 class="rev">Cinco razones por las que te amo</h2>
+      <details class="rev">
+        <summary><span class="corazon">♥</span>Toca para abrir la primera</summary>
+        <p>Tu sonrisa me arregla el día entero.</p>
+      </details>
+      <details class="rev">
+        <summary><span class="corazon">♥</span>Y la segunda</summary>
+        <p>Contigo me siento en casa, estemos donde estemos.</p>
+      </details>
+      <details class="rev">
+        <summary><span class="corazon">♥</span>Esta es la tercera</summary>
+        <p>Porque hasta esperar se siente bonito si es a tu lado.</p>
+      </details>
+      <details class="rev">
+        <summary><span class="corazon">♥</span>La cuarta</summary>
+        <p>Por la forma en que me cuidas sin que yo lo pida.</p>
+      </details>
+      <details class="rev">
+        <summary><span class="corazon">♥</span>Y la última, la más importante</summary>
+        <p>Porque eres tú, simplemente tú.</p>
+      </details>
+    </section>
+
+    <p class="rev">
+      Gracias por elegirme. Yo te elijo a ti, hoy y todos los días que vengan.
+    </p>
+
+    <div class="collage rev">
+      <img src="img/collage.jpg" alt="Collage de corazones y besos con nuestra foto y el texto «i love you»" loading="lazy">
+    </div>
+
+    <p class="firma">
+      Siempre tuyo,
+      <small>Edgar</small>
+    </p>
+
+    <div class="beso-zona rev" id="besoZona">
+      <button class="beso" id="beso" type="button">Mándame un beso</button>
+      <p class="beso-respuesta" id="besoRespuesta" aria-live="polite"></p>
+    </div>
+
+  </article>
+</main>
+
+<script>
+(function () {
+  var reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Apertura del sobre ---------- */
+  var intro = document.getElementById('intro');
+  var sobre = document.getElementById('sobre');
+  var abierto = false;
+  sobre.addEventListener('click', function () {
+    if (abierto) return;
+    abierto = true;
+    intro.classList.add('abierto');
+    setTimeout(function () {
+      intro.classList.add('fuera');
+      document.body.classList.remove('bloqueado');
+      window.scrollTo(0, 0);
+      iniciarScroll();
+    }, reducir ? 100 : 1900);
+  });
+
+
+  /* ---------- Animaciones al hacer scroll ---------- */
+  var animado = document.documentElement.classList.contains('js');
+  var titulo = document.getElementById('titulo');
+  var progreso = document.getElementById('progreso');
+  var imgCollage = document.querySelector('.collage img');
+  var collageBox = document.querySelector('.collage');
+
+  if (animado) {
+    var texto = titulo.textContent, i = 0;
+    titulo.setAttribute('aria-label', texto);
+    titulo.textContent = '';
+    texto.split(' ').forEach(function (palabra, k) {
+      var p = document.createElement('span'); p.className = 'pal'; p.setAttribute('aria-hidden', 'true');
+      palabra.split('').forEach(function (c) {
+        var l = document.createElement('span'); l.className = 'l'; l.textContent = c;
+        l.style.setProperty('--i', i++); p.appendChild(l);
+      });
+      titulo.appendChild(p);
+      if (k < texto.split(' ').length - 1) titulo.appendChild(document.createTextNode(' '));
+      i++;
+    });
+  }
+
+  function iniciarScroll() {
+    titulo.classList.add('escrito');
+    var items = document.querySelectorAll('.rev, .firma');
+    if (!animado || !('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('vis'); });
+    } else {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); }
+        });
+      }, { threshold: .15, rootMargin: '0px 0px -5% 0px' });
+      items.forEach(function (el) {
+        if (el.tagName === 'DETAILS') {
+          var pos = Array.prototype.indexOf.call(el.parentNode.querySelectorAll('details'), el);
+          el.style.transitionDelay = (pos * 90) + 'ms';
+        }
+        io.observe(el);
+      });
+    }
+    var pendiente = false;
+    function alScroll() {
+      pendiente = false;
+      var max = document.documentElement.scrollHeight - innerHeight;
+      progreso.style.transform = 'scaleX(' + (max > 0 ? Math.min(scrollY / max, 1) : 0) + ')';
+      if (animado && collageBox) {
+        var r = collageBox.getBoundingClientRect();
+        var centro = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+        imgCollage.style.setProperty('--py', (centro * -22).toFixed(1));
+      }
+    }
+    addEventListener('scroll', function () {
+      if (!pendiente) { pendiente = true; requestAnimationFrame(alScroll); }
+    }, { passive: true });
+    alScroll();
+    if (animado) corazonesDeFondo();
+  }
+
+  function corazonesDeFondo() {
+    var simbolos = ['♥', '♡', '♥'];
+    setInterval(function () {
+      if (document.hidden || document.querySelectorAll('.sube').length > 7) return;
+      var h = document.createElement('span');
+      h.className = 'sube';
+      h.textContent = simbolos[(Math.random() * simbolos.length) | 0];
+      h.style.left = (Math.random() * 96) + 'vw';
+      h.style.fontSize = (.9 + Math.random() * 1.3) + 'rem';
+      h.style.setProperty('--dx', ((Math.random() - .5) * 60) + 'px');
+      h.style.setProperty('--t', (9 + Math.random() * 6) + 's');
+      document.body.appendChild(h);
+      setTimeout(function () { h.remove(); }, 16000);
+    }, 1700);
+  }
+
+  /* ---------- Pétalos que caen despacio ---------- */
+  var canvas = document.getElementById('petalos');
+  var ctx = canvas.getContext('2d');
+  var colores = ['#f4a9b8', '#e98ba0', '#f7c4cf', '#d9546e'];
+  var petalos = [];
+  function medir() {
+    var d = window.devicePixelRatio || 1;
+    canvas.width = innerWidth * d; canvas.height = innerHeight * d;
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+  function nuevo(arriba) {
+    return {
+      x: Math.random() * innerWidth,
+      y: arriba ? -20 : Math.random() * innerHeight,
+      r: 5 + Math.random() * 6,
+      v: .35 + Math.random() * .6,
+      ang: Math.random() * 6.28,
+      giro: (Math.random() - .5) * .03,
+      fase: Math.random() * 6.28,
+      color: colores[(Math.random() * colores.length) | 0]
+    };
+  }
+  function dibujar() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    petalos.forEach(function (p) {
+      p.y += p.v; p.ang += p.giro; p.fase += .015;
+      p.x += Math.sin(p.fase) * .5;
+      if (p.y > innerHeight + 20) Object.assign(p, nuevo(true));
+      ctx.save();
+      ctx.translate(p.x, p.y); ctx.rotate(p.ang);
+      ctx.globalAlpha = .75; ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * .6, 0, 0, 6.28); ctx.fill();
+      ctx.restore();
+    });
+    requestAnimationFrame(dibujar);
+  }
+  if (!reducir) {
+    medir();
+    var cantidad = innerWidth < 600 ? 16 : 28;
+    for (var i = 0; i < cantidad; i++) petalos.push(nuevo(false));
+    addEventListener('resize', medir);
+    dibujar();
+  }
+
+  /* ---------- Botón del beso ---------- */
+  var beso = document.getElementById('beso');
+  var zona = document.getElementById('besoZona');
+  var respuesta = document.getElementById('besoRespuesta');
+  var mensajes = [
+    'Beso recibido, y te lo devuelvo doble.',
+    'Otro más, por si acaso.',
+    'Ya perdí la cuenta de cuántos te debo.',
+    'Te amo muchísimo.'
+  ];
+  var veces = 0;
+  beso.addEventListener('click', function () {
+    respuesta.textContent = mensajes[Math.min(veces, mensajes.length - 1)];
+    veces++;
+    var simbolos = ['♥', '♥', '♡', '💋'];
+    for (var i = 0; i < 14; i++) {
+      var h = document.createElement('span');
+      h.className = 'vuelo';
+      h.textContent = simbolos[(Math.random() * simbolos.length) | 0];
+      h.style.setProperty('--dx', ((Math.random() - .5) * 240) + 'px');
+      h.style.setProperty('--dy', (-60 - Math.random() * 170) + 'px');
+      h.style.setProperty('--rot', ((Math.random() - .5) * 60) + 'deg');
+      h.style.animationDelay = (Math.random() * .15) + 's';
+      zona.appendChild(h);
+      setTimeout(function (el) { el.remove(); }, 1800, h);
+    }
+  });
+})();
+</script>
+</body>
+</html>
